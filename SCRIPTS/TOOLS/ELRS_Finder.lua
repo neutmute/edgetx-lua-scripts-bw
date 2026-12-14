@@ -5,18 +5,24 @@ local avg = -120
 local have = { rssi=false, snr=false, rql=false }
 
 --Optimization - Accessing these fields later with id removes the internal need for lookup
-local rssi_id = getFieldInfo("1RSS").id
-local batt_id = getFieldInfo("RxBt").id
+-- getFieldInfo returns nil if the current model doesn't have the sensor
+local function fieldId(name)
+  local info = getFieldInfo(name)
+  return info and info.id
+end
+
+local rssi_id = fieldId("1RSS")
+local batt_id = fieldId("RxBt")
 
 
 local function readSignal()
-  local rssi = getValue(rssi_id)  -- typically negative dBm, eg -95..-40
+  local rssi = rssi_id and getValue(rssi_id)  -- typically negative dBm, eg -95..-40
   if rssi and rssi ~= 0 then have.rssi=true; return rssi, "dBm" end
   return -120, "NA"
 end
 
 local function readBattery()
-	local battery = getValue(batt_id)
+	local battery = batt_id and getValue(batt_id)
 	if battery then return battery else return 0 end
 end
 
